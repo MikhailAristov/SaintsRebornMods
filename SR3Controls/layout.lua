@@ -1,0 +1,49 @@
+-- The layout from mod.ini, for main.lua (the buttons) and patch.lua (the
+-- texts): layouts[context][button you press] = what it is in Scheme A.
+local M = {}
+
+M.BUTTON = {
+  UP = 0x0001, DOWN = 0x0002, LEFT = 0x0004, RIGHT = 0x0008, START = 0x0010, BACK = 0x0020,
+  LS = 0x0040, RS = 0x0080, LB = 0x0100, RB = 0x0200, A = 0x1000, B = 0x2000, X = 0x4000, Y = 0x8000,
+}
+
+local DEFAULTS = {
+  foot  = { A = "X", X = "A", LB = "RB", RB = "LB", RS = "LT" },
+  drive = { RT = "A", LT = "X", LB = "RT", A = "LT", X = "LB+RB", RB = "NONE", LS = "RS", RS = "LS" },
+}
+
+-- "LB+RB" -> { buttons = bits, lt = bool, rt = bool }, or nil if a name is wrong.
+local function parse(text)
+  local out = { buttons = 0, lt = false, rt = false }
+  for name in text:upper():gmatch("[^+%s]+") do
+    if name == "LT" then out.lt = true
+    elseif name == "RT" then out.rt = true
+    elseif M.BUTTON[name] then out.buttons = out.buttons | M.BUTTON[name]
+    elseif name ~= "NONE" then return nil end
+  end
+  return out
+end
+M.parse = parse
+
+function M.load()
+  local layouts = {}
+  for context, defaults in pairs(DEFAULTS) do
+    local layout = {}
+    local function add(name)
+      local default = defaults[name] or name
+      local key = context .. "_" .. name:lower()
+      local text = wml.setting(key, default)
+      layout[name] = parse(text)
+      if not layout[name] then
+        wml.log(key .. " = " .. text .. ": unknown button, using " .. default)
+        layout[name] = parse(default)
+      end
+    end
+    for name in pairs(M.BUTTON) do add(name) end
+    add("LT") add("RT")
+    layouts[context] = layout
+  end
+  return layouts
+end
+
+return M
