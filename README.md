@@ -66,6 +66,8 @@ instead of "Unknown". Chris, Theresa, Roxanne and Juan appear more often where
 the list says, and Alan is less rare. Pinning a target also puts the crosshair
 on them if they are already nearby.
 
+The [Hitman guide](HITMAN.md) says where and when to find all 24 targets.
+
 ### MissionCheckpoints
 
 Once you have made a story mission's drive, you can skip it on later attempts:
