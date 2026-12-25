@@ -46,9 +46,14 @@ local function open_screen()
   end
 end
 
+-- Tagging and cracking a safe ask for buttons by name: A has to be A there.
+local function in_combo(player)
+  return u32(player + 508) == 5 and u32(player + 3700) ~= 0xFFFFFFFF
+end
+
 -- A screen, tutorial page, cutscene or the character creator has the buttons.
 local function in_menu(player)
-  if player == 0 or open_screen() then return true end
+  if player == 0 or open_screen() or in_combo(player) then return true end
   if u32(0x839E0DF8) ~= 0 or u32(0x839E0FB0) ~= 0 or u32(0x82FFE434) ~= 0 or u32(0x82FFE43C) ~= 0 then return true end
   if u8(0x8370D991) ~= 0 or u8(0x8370D990) ~= 0 or u32(0x827B04D4) == 1 then return true end
   local tutorial = u32(0x82B8BE88)

@@ -13,7 +13,7 @@ which in turn needs your own copy of the game.
 | [HitmanRetargeted](#hitmanretargeted) | Hitman hints that are true | 0.3 | Yes |
 | [MissionCheckpoints](#missioncheckpoints) | Skip mission drives already made | 0.1 | Not yet |
 | [SkipIntro](#skipintro) | No logo videos | 1.0 | Yes |
-| [SR3Controls](#sr3controls) | Saints Row: The Third gamepad layout | 0.3 | Yes |
+| [SR3Controls](#sr3controls) | Saints Row: The Third gamepad layout | 0.4 | Yes |
 
 ## Installing
 
@@ -86,8 +86,8 @@ to the main menu. The menu's background videos still play.
 ### SR3Controls
 
 The gamepad layout of Saints Row: The Third, on foot and while driving. Menus,
-the map and cutscenes keep the game's buttons, and keyboard and mouse are not
-changed. F5 switches the layout off and on, and every button can be changed.
+the map, cutscenes and the button combos for tagging and safe-cracking keep the
+game's buttons, and keyboard and mouse are not changed. F5 switches the layout off and on, and every button can be changed.
 
 **Set both control schemes (On Foot and Driving) in the game's options to
 Scheme A**, or the buttons won't match.
