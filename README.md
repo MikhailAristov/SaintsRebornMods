@@ -13,7 +13,7 @@ which in turn needs your own copy of the game.
 | [HitmanRetargeted](#hitmanretargeted) | Hitman hints that are true | 0.2 | Hints and pinning yes, spawns not yet |
 | [MissionCheckpoints](#missioncheckpoints) | Skip mission drives already made | 0.1 | Not yet |
 | [SkipIntro](#skipintro) | No logo videos | 1.0 | Yes |
-| [SR3Controls](#sr3controls) | Saints Row: The Third gamepad layout | 0.2 | Yes |
+| [SR3Controls](#sr3controls) | Saints Row: The Third gamepad layout | 0.3 | Yes |
 
 ## Installing
 

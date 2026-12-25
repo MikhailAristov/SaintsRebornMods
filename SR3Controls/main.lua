@@ -31,9 +31,24 @@ local function driving(player)
   return object ~= 0 and u32(object + 68) == handle and u32(object + 72) == 5
 end
 
+-- The game's list of open screens: +4 the screens, +12 how many. Among them
+-- are "Press A to continue" screens (mission complete or failed, something
+-- unlocked) that none of the other checks below notice.
+local SCREENS = 0x8281C7EC
+local WEAPON_WHEEL = 0x8281C8F0    -- on the list too, but you keep moving
+
+local function open_screen()
+  local list, count = u32(SCREENS + 4), u32(SCREENS + 12)
+  if list == 0 or count > 64 then return nil end
+  for i = 0, count - 1 do
+    local screen = u32(list + i * 4)
+    if screen ~= 0 and screen ~= WEAPON_WHEEL then return screen end
+  end
+end
+
 -- A screen, tutorial page, cutscene or the character creator has the buttons.
 local function in_menu(player)
-  if player == 0 then return true end
+  if player == 0 or open_screen() then return true end
   if u32(0x839E0DF8) ~= 0 or u32(0x839E0FB0) ~= 0 or u32(0x82FFE434) ~= 0 or u32(0x82FFE43C) ~= 0 then return true end
   if u8(0x8370D991) ~= 0 or u8(0x8370D990) ~= 0 or u32(0x827B04D4) == 1 then return true end
   local tutorial = u32(0x82B8BE88)
@@ -66,7 +81,9 @@ local function update_context(buttons, lt, rt)
   -- The weapon wheel is held open with B: keep driving or walking meanwhile.
   if now == "menu" and context ~= "menu" and player ~= 0 and (buttons & BUTTON.B) ~= 0 then now = context end
   if now == context then return end
-  if debug_log then wml.log(context .. " -> " .. now) end
+  if debug_log then
+    wml.log(context .. " -> " .. now .. string.format(" (screen %08X)", open_screen() or 0))
+  end
   context = now
   epoch = epoch + 1
   blocked = {}
