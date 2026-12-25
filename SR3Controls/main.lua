@@ -1,5 +1,7 @@
 -- SR3 Controller Layout: changes the controller state the game reads, so its
--- own Scheme A answers to Saints Row The Third's buttons.
+-- own Scheme A answers to other buttons. The game's options choose between two
+-- layouts, separately on foot and driving: Scheme A and Scheme B in mod.ini.
+-- Scheme C is the game's own.
 
 local INPUT_GET_STATE = 0x82788EC4  -- XamInputGetState(user, flags, state*)
 -- state: +0 packet number, +4 u16 buttons, +6 / +7 left / right trigger
@@ -16,7 +18,38 @@ local debug_log = wml.setting("debug", false)
 
 local layouts = LAYOUT.load()
 
+-- The schemes chosen in the options: 0 = A, 1 = B, 2 = C
+local SCHEME = { foot = 0x829CC814, drive = 0x829CC810 }
+
 local u8, u16, u32 = wml.read_u8, wml.read_u16, wml.read_u32
+
+local function layout_for(context)
+  local scheme = SCHEME[context] and u32(SCHEME[context])
+  return scheme == 0 and layouts.A[context] or scheme == 1 and layouts.B[context] or nil
+end
+
+-- The layouts are written for the game's Scheme A, and so is the keyboard:
+-- choosing B loads A's buttons, but stays B in the menu and the save.
+for context, set_scheme in pairs({ foot = 0x8216F768, drive = 0x8216F9E8 }) do   -- (scheme)
+  wml.hook(set_scheme, function(ctx)
+    local scheme = ctx:r(3) & 0xFFFFFFFF
+    if scheme == 1 then ctx:set_r(3, 0) end
+    ctx:call_original()
+    if scheme == 1 then
+      wml.write_u32(SCHEME[context], 1)
+      ctx:set_r(3, 1)   -- some callers go on using it
+    end
+  end)
+end
+
+-- The camera turns differently while sprinting in the game's Scheme B, where
+-- the thumb that sprints can't be on the right stick. Not needed here.
+wml.hook(0x821696C0, function(ctx)
+  local b = u32(SCHEME.foot) == 1
+  if b then wml.write_u32(SCHEME.foot, 0) end
+  ctx:call_original()
+  if b then wml.write_u32(SCHEME.foot, 1) end
+end)
 
 -- The game's is_player_in_vehicle, as plain reads (as kbm.cpp does it).
 -- Passengers (drug trafficking) and getting in or out count as on foot.
@@ -96,7 +129,7 @@ local function update_context(buttons, lt, rt)
   -- Accelerate must not become a shot, or a menu's A a jump. Getting into a
   -- car with the throttle already held is fine.
   if now ~= "drive" then
-    for name in pairs(layouts.foot) do
+    for _, name in ipairs(LAYOUT.NAMES) do
       if pressed(name, buttons, lt, rt) and name ~= "START" and name ~= "BACK" then blocked[name] = true end
     end
   end
@@ -105,6 +138,67 @@ end
 local function stick(address)   -- the left stick, -32768 to 32767
   local v = u16(address)
   return v > 9000 and v < 0x10000 - 9000
+end
+
+-- The help texts that differ between A and B (patch.lua) change places when
+-- the other scheme is chosen.
+local STRINGS = 0x83E87D30     -- +8 pairs of hash and text, +12 how many
+local CRC_TABLE = 0x832B5060
+local shown = { foot = 0, drive = 0 }   -- the scheme the texts are for
+
+local function find_text(key)
+  local h = 0
+  for i = 1, #key do h = (h >> 8) ~ u32(CRC_TABLE + ((key:byte(i) ~ h) & 0xFF) * 4) end
+  local list, count = u32(STRINGS + 8), u32(STRINGS + 12)
+  if list == 0 or count == 0 or count > 0x10000 then return 0 end
+  for i = h, h + 255 do
+    local entry = list + i % count * 8
+    if u32(entry + 4) == 0 then return 0 end
+    if u32(entry) == h then return u32(entry + 4) end
+  end
+  return 0
+end
+
+local function characters(text)
+  local t = {}
+  for i = 0, 8191 do
+    local c = u16(text + i * 2)
+    if c == 0 then return t end
+    t[#t + 1] = c
+  end
+end
+
+local function swap_texts(for_context)
+  for key, text_context in pairs(LAYOUT.TEXTS) do
+    if text_context == for_context then
+      local one, two = find_text(key), find_text(LAYOUT.key_b(key))
+      if one ~= 0 and two ~= 0 then
+        local a, b = characters(one), characters(two)
+        if a and b and #a == #b then
+          for i = 1, #a do
+            if a[i] ~= b[i] then
+              wml.write_u16(one + (i - 1) * 2, b[i])
+              wml.write_u16(two + (i - 1) * 2, a[i])
+            end
+          end
+        else
+          wml.log(key .. " can't change to the other scheme")
+        end
+      end
+    end
+  end
+end
+
+local function update_texts()
+  if u32(STRINGS + 12) == 0 then return end   -- not loaded yet
+  for text_context, was in pairs(shown) do
+    local scheme = u32(SCHEME[text_context])
+    if scheme ~= was and scheme <= 1 then
+      swap_texts(text_context)
+      shown[text_context] = scheme
+      if debug_log then wml.log(text_context .. ": scheme " .. (scheme == 0 and "A" or "B")) end
+    end
+  end
 end
 
 wml.hook(INPUT_GET_STATE, function(ctx)
@@ -120,13 +214,13 @@ wml.hook(INPUT_GET_STATE, function(ctx)
     if not pressed(name, buttons, lt, rt) then blocked[name] = nil; epoch = epoch + 1 end
   end
   if on and not keys then
-    local layout = layouts[context]
+    local layout = layout_for(context)
     local out, out_lt, out_rt = buttons & ~MAPPED, 0, 0
-    for name, target in pairs(layouts.foot) do
+    for _, name in ipairs(LAYOUT.NAMES) do
       if not blocked[name] then
-        if layout then target = layout[name] else target = nil end
+        local target = layout and layout[name]
         if not target then
-          -- menu: every button is itself
+          -- menu or Scheme C: every button is itself
           if name == "LT" then out_lt = math.max(out_lt, lt)
           elseif name == "RT" then out_rt = math.max(out_rt, rt)
           else out = out | (buttons & BUTTON[name]) end
@@ -148,12 +242,10 @@ wml.hook(INPUT_GET_STATE, function(ctx)
   wml.write_u32(state, (u32(state) + epoch) & 0xFFFFFFFF)
 end)
 
--- "Press A to pick up / replace ..." over a dropped weapon: the game asks which
--- button the action has, and gets the one to press in this layout. The other
--- prompts on foot use Y or the D-pad. Keyboard icons are drawn over the game's
--- own buttons, so for the keyboard the answer stays.
+-- Texts such as "Press A to replace ..." over a dropped weapon ask which button
+-- an action has, and get the one to press in the chosen layout. Keyboard icons
+-- are drawn over the game's own buttons, so for the keyboard the answer stays.
 local BUTTON_ICON = 0x8216EF70     -- (action) -> its button for texts, "<btn A>"
-local PICK_UP = 2                  -- the action: reload and pick up
 local ACTION_BUTTON = 0x829CC818   -- + action * 16: number of its button
 local BUTTON_TEXT = 0x827B03A0     -- + number * 12: the text for it
 local NUMBERS = { [0] = "A", "B", "X", "Y", "LB", "RB", "LT", "RT" }
@@ -163,13 +255,15 @@ for number, name in pairs(NUMBERS) do NUMBER_OF[name] = number end
 wml.hook(BUTTON_ICON, function(ctx)
   local action = ctx:r(3) & 0xFFFFFFFF
   ctx:call_original()
-  if action ~= PICK_UP or not on or keyboard_last or context ~= "foot" then return end
-  local name = NUMBERS[u32(ACTION_BUTTON + action * 16)]
-  local press = name and LAYOUT.press_for(layouts.foot, name)
+  if not on or keyboard_last then return end
+  local layout = layout_for(action <= 14 and "foot" or action >= 17 and action <= 31 and "drive")
+  local name = layout and NUMBERS[u32(ACTION_BUTTON + action * 16)]
+  local press = name and LAYOUT.press_for(layout, name)
   if press then ctx:set_r(3, u32(BUTTON_TEXT + NUMBER_OF[press] * 12)) end
 end)
 
 wml.on_frame(function()
+  update_texts()
   if wml.key_pressed(toggle_key) then
     on = not on
     epoch = epoch + 1
@@ -177,4 +271,4 @@ wml.on_frame(function()
   end
 end)
 
-wml.log("ready: use Scheme A on foot and driving; " .. toggle_key .. " switches the layout off and on")
+wml.log("ready: Scheme A and B in the options are this mod's; " .. toggle_key .. " switches the layout off and on")

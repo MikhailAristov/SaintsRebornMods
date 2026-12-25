@@ -1,5 +1,6 @@
--- The layout from mod.ini, for main.lua (the buttons) and patch.lua (the
--- texts): layouts[context][button you press] = what it is in Scheme A.
+-- The two layouts from mod.ini, for main.lua (the buttons) and patch.lua (the
+-- texts): layouts[scheme][context][button you press] = what it is in the
+-- game's own Scheme A.
 local M = {}
 
 M.BUTTON = {
@@ -8,9 +9,23 @@ M.BUTTON = {
 }
 
 local DEFAULTS = {
-  foot  = { A = "X", X = "A", LB = "RB", RB = "LB", RS = "LT" },
-  drive = { RT = "A", LT = "X", LB = "RT", A = "LT", X = "LB+RB", RB = "NONE", LS = "RS", RS = "LS" },
+  A = {
+    foot  = { A = "X", X = "A", RS = "LT" },
+    drive = { RT = "A", LT = "X", LB = "RT", RB = "RT", A = "LT", X = "LB+RB", LS = "RS", RS = "LS" },
+  },
+  B = {
+    foot  = { A = "X", X = "A", LB = "RB", RB = "LB", RS = "LT" },
+    drive = { RT = "A", LT = "X", LB = "RT", RB = "NONE", A = "LT", X = "LB+RB", LS = "RS", RS = "LS" },
+  },
 }
+
+-- The help texts that differ between A and B are in the game twice; main.lua
+-- puts in the one for the chosen scheme.
+M.TEXTS = {
+  TUT_SPRINT_MESSAGE = "foot", HELP_TEXT_ON_FOOT_COMBAT = "foot", HELP_TEXT_ON_FOOT_CONTROLS = "foot",
+  HUD_USE_HAND_BRAKE_MESSAGE = "drive", HELP_TEXT_DRIVING_COMBAT = "drive", HELP_TEXT_DRIVING_CONTROLS = "drive",
+}
+function M.key_b(key) return "SR3CONTROLS_B_" .. key end
 
 -- "LB+RB" -> { buttons = bits, lt = bool, rt = bool }, or nil if a name is wrong.
 local function parse(text)
@@ -25,23 +40,27 @@ local function parse(text)
 end
 M.parse = parse
 
+M.NAMES = { "LT", "RT" }
+for name in pairs(M.BUTTON) do M.NAMES[#M.NAMES + 1] = name end
+
 function M.load()
   local layouts = {}
-  for context, defaults in pairs(DEFAULTS) do
-    local layout = {}
-    local function add(name)
-      local default = defaults[name] or name
-      local key = context .. "_" .. name:lower()
-      local text = wml.setting(key, default)
-      layout[name] = parse(text)
-      if not layout[name] then
-        wml.log(key .. " = " .. text .. ": unknown button, using " .. default)
-        layout[name] = parse(default)
+  for scheme, contexts in pairs(DEFAULTS) do
+    layouts[scheme] = {}
+    for context, defaults in pairs(contexts) do
+      local layout = {}
+      for _, name in ipairs(M.NAMES) do
+        local default = defaults[name] or name
+        local key = (scheme .. "_" .. context .. "_" .. name):lower()
+        local text = wml.setting(key, default)
+        layout[name] = parse(text)
+        if not layout[name] then
+          wml.log(key .. " = " .. text .. ": unknown button, using " .. default)
+          layout[name] = parse(default)
+        end
       end
+      layouts[scheme][context] = layout
     end
-    for name in pairs(M.BUTTON) do add(name) end
-    add("LT") add("RT")
-    layouts[context] = layout
   end
   return layouts
 end

@@ -14,7 +14,7 @@ which in turn needs your own copy of the game.
 | [MissionCheckpoints](#missioncheckpoints) | Skip mission drives already made | 0.1 | Not yet |
 | [QuitHint](#quithint) | Shows how to quit tagging and safe-cracking | 0.1 | Yes |
 | [SkipIntro](#skipintro) | No logo videos | 1.0 | Yes |
-| [SR3Controls](#sr3controls) | Saints Row: The Third gamepad layout | 0.5 | Yes |
+| [SR3Controls](#sr3controls) | Saints Row: The Third gamepad layout | 0.6 | Yes |
 
 ## Installing
 
@@ -92,12 +92,25 @@ to the main menu. The menu's background videos still play.
 
 ### SR3Controls
 
-The gamepad layout of Saints Row: The Third, on foot and while driving. Menus,
-the map, cutscenes and the button combos for tagging and safe-cracking keep the
-game's buttons, and keyboard and mouse are not changed. F5 switches the layout off and on, and every button can be changed.
+The gamepad layout of Saints Row: The Third, on foot and while driving, in two
+versions. Choose between them in the game's options under Controls, separately
+for On Foot and Driving:
 
-**Set both control schemes (On Foot and Driving) in the game's options to
-Scheme A**, or the buttons won't match.
+| | Scheme A (default) | Scheme B |
+|---|---|---|
+| **On foot** | LB kick, RB sprint | LB sprint, RB kick |
+| **Driving** | LB and RB shoot | LB shoot, RB nothing |
+
+Everything else is the same in both: on foot A jumps and X reloads or picks up
+weapons; while driving RT accelerates, LT brakes, A is the handbrake and X looks
+behind. Scheme B is the one closest to Saints Row: The Third. Scheme C is the
+game's own and not changed.
+
+Menus, the map, cutscenes and the button combos for tagging and safe-cracking
+keep the game's buttons, and keyboard and mouse are not changed. Help texts and
+prompts show the buttons of the chosen scheme, but the pictures of the schemes
+in the options still show the game's own layouts. F5 switches the layout off and
+on, and every button of both schemes can be changed in `mod.ini`.
 
 ## Good to know
 
