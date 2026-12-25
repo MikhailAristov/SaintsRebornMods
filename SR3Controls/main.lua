@@ -70,6 +70,7 @@ local function keyboard_used()
 end
 
 local on = true
+local keyboard_last = false   -- the last input came from keyboard or mouse
 local context = "menu"
 local blocked = {}   -- buttons held since before a change; ignored until let go
 local epoch = 0      -- added to the packet number: a changed meaning is new input
@@ -101,16 +102,24 @@ local function update_context(buttons, lt, rt)
   end
 end
 
+local function stick(address)   -- the left stick, -32768 to 32767
+  local v = u16(address)
+  return v > 9000 and v < 0x10000 - 9000
+end
+
 wml.hook(INPUT_GET_STATE, function(ctx)
   local user, state = ctx:r(3) & 0xFF, ctx:r(5) & 0xFFFFFFFF
   ctx:call_original()
   if state == 0 or (ctx:r(3) & 0xFFFFFFFF) ~= 0 or (user ~= 0 and user ~= 0xFF) then return end
   local buttons, lt, rt = u16(state + 4), u8(state + 6), u8(state + 7)
   update_context(buttons, lt, rt)
+  local keys = keyboard_used()
+  if keys then keyboard_last = true
+  elseif buttons ~= 0 or lt > 40 or rt > 40 or stick(state + 8) or stick(state + 10) then keyboard_last = false end
   for name in pairs(blocked) do
     if not pressed(name, buttons, lt, rt) then blocked[name] = nil; epoch = epoch + 1 end
   end
-  if on and not keyboard_used() then
+  if on and not keys then
     local layout = layouts[context]
     local out, out_lt, out_rt = buttons & ~MAPPED, 0, 0
     for name, target in pairs(layouts.foot) do
@@ -137,6 +146,27 @@ wml.hook(INPUT_GET_STATE, function(ctx)
     wml.write_u8(state + 7, out_rt)
   end
   wml.write_u32(state, (u32(state) + epoch) & 0xFFFFFFFF)
+end)
+
+-- "Press A to pick up / replace ..." over a dropped weapon: the game asks which
+-- button the action has, and gets the one to press in this layout. The other
+-- prompts on foot use Y or the D-pad. Keyboard icons are drawn over the game's
+-- own buttons, so for the keyboard the answer stays.
+local BUTTON_ICON = 0x8216EF70     -- (action) -> its button for texts, "<btn A>"
+local PICK_UP = 2                  -- the action: reload and pick up
+local ACTION_BUTTON = 0x829CC818   -- + action * 16: number of its button
+local BUTTON_TEXT = 0x827B03A0     -- + number * 12: the text for it
+local NUMBERS = { [0] = "A", "B", "X", "Y", "LB", "RB", "LT", "RT" }
+local NUMBER_OF = {}
+for number, name in pairs(NUMBERS) do NUMBER_OF[name] = number end
+
+wml.hook(BUTTON_ICON, function(ctx)
+  local action = ctx:r(3) & 0xFFFFFFFF
+  ctx:call_original()
+  if action ~= PICK_UP or not on or keyboard_last or context ~= "foot" then return end
+  local name = NUMBERS[u32(ACTION_BUTTON + action * 16)]
+  local press = name and LAYOUT.press_for(layouts.foot, name)
+  if press then ctx:set_r(3, u32(BUTTON_TEXT + NUMBER_OF[press] * 12)) end
 end)
 
 wml.on_frame(function()

@@ -14,7 +14,7 @@ which in turn needs your own copy of the game.
 | [MissionCheckpoints](#missioncheckpoints) | Skip mission drives already made | 0.1 | Not yet |
 | [QuitHint](#quithint) | Shows how to quit tagging and safe-cracking | 0.1 | Yes |
 | [SkipIntro](#skipintro) | No logo videos | 1.0 | Yes |
-| [SR3Controls](#sr3controls) | Saints Row: The Third gamepad layout | 0.4 | Yes |
+| [SR3Controls](#sr3controls) | Saints Row: The Third gamepad layout | 0.5 | Yes |
 
 ## Installing
 

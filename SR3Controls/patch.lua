@@ -5,7 +5,6 @@ local LAYOUT = dofile(wml.mod_folder .. "/layout.lua")
 local layouts = LAYOUT.load()
 
 local TAG = { A = "a", B = "B", X = "x", Y = "y", LB = "lbump", RB = "rbump", LT = "ltrig", RT = "rtrig" }
-local ORDER = { "A", "B", "X", "Y", "LB", "RB", "LT", "RT" }
 
 -- The texts, and the Scheme A button behind each tag in them.
 local FOOT = { ["sprint"] = "RB", ["jump"] = "X", ["reload"] = "A", ["lbump"] = "LB",
@@ -21,17 +20,7 @@ local TEXTS = {
   HELP_TEXT_DRIVING_CONTROLS = { "drive", DRIVE },
 }
 
--- The button to press for exactly this Scheme A button (or "LB+RB"); the
--- button itself when several do it. nil: nothing does.
-local function press_for(context, wanted)
-  local want = LAYOUT.parse(wanted)
-  local function same(name)
-    local t = layouts[context][name]
-    return t and t.buttons == want.buttons and t.lt == want.lt and t.rt == want.rt
-  end
-  if TAG[wanted] and same(wanted) then return wanted end
-  for _, name in ipairs(ORDER) do if same(name) then return name end end
-end
+local function press_for(context, wanted) return LAYOUT.press_for(layouts[context], wanted) end
 
 local function reword(text, context, tags)
   local both = press_for(context, "LB+RB")

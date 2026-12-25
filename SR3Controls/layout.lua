@@ -46,4 +46,17 @@ function M.load()
   return layouts
 end
 
+-- The button to press for exactly this Scheme A button (or "LB+RB"); the
+-- button itself when several do it. nil: nothing does.
+local ORDER = { "A", "B", "X", "Y", "LB", "RB", "LT", "RT" }
+function M.press_for(layout, wanted)
+  local want = parse(wanted)
+  local function same(name)
+    local t = layout[name]
+    return t and t.buttons == want.buttons and t.lt == want.lt and t.rt == want.rt
+  end
+  for _, name in ipairs(ORDER) do if name == wanted and same(name) then return name end end
+  for _, name in ipairs(ORDER) do if same(name) then return name end end
+end
+
 return M
