@@ -52,7 +52,7 @@ Everything here comes from the game's own files and code.
 | 5 | [Roxanne](#roxanne) | Hippie woman | NR4 | Apartments | Any |
 | 6 | [Juan](#juan) | Jogger | Tombstone | Apartments | Any |
 | 7 | [Bucky](#bucky) | Hot dog mascot | Grenade | Arena (night) | Night |
-| 8 | [Bill](#bill-fbi-agent) | FBI agent | K6 Krukov | Most wanted | 5 stars |
+| 8 | [Bill](#bill-fbi-agent) | FBI agent | K6 Krukov | FBI | 5 stars |
 
 ## How it works
 

@@ -10,7 +10,7 @@ which in turn needs your own copy of the game.
 |---|---|---|---|
 | [ActivityRetry](#activityretry) | Retry failed activities | 0.1 | Not yet |
 | [CheaperAmmo](#cheaperammo) | Cheap ammo at Friendly Fire | 0.1 | Yes |
-| [HitmanRetargeted](#hitmanretargeted) | Hitman hints that are true | 0.3 | Yes |
+| [HitmanRetargeted](#hitmanretargeted) | Hitman hints that are true | 1.0 | Yes |
 | [MissionCheckpoints](#missioncheckpoints) | Skip mission drives already made | 0.1 | Not yet |
 | [QuitHint](#quithint) | Shows how to quit tagging and safe-cracking | 0.1 | Yes |
 | [SkipIntro](#skipintro) | No logo videos | 1.0 | Yes |

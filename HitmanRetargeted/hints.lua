@@ -19,7 +19,7 @@ H.targets = {
   { list = "wr", name = "Alan",      district = "Race Track", text = "Arena (night)" },
   { list = "wr", name = "Charles",   district = "High End Retail" },
   { list = "wr", name = "Bucky",     district = "Race Track", text = "Arena (night)" },
-  { list = "wr", name = "Bill",      text = "Most wanted" },
+  { list = "wr", name = "Bill",      text = "FBI" },
 }
 
 -- Without the spawn changes these hints are only right somewhere else.
