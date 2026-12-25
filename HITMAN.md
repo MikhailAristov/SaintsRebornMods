@@ -45,7 +45,7 @@ Everything here comes from the game's own files and code.
 
 | # | Target | Look for | Weapon | Hint | Best time |
 |---|---|---|---|---|---|
-| 1 | [Jackie](#jackie) | Paramedic | Vice 9 | Emergency calls | Any |
+| 1 | [Jackie](#jackie) | Paramedic | Vice 9 | Ambulance | Any |
 | 2 | [Alan](#alan) | Sports fan | Knife | Arena (night) | Night |
 | 3 | [Jose](#jose) | Truck driver | T3K Urban | Truck Yard | Any |
 | 4 | [Charles](#charles) | Wealthy man | Nightstick | High End Retail | Any |
@@ -65,7 +65,8 @@ Everything here comes from the game's own files and code.
   kill them, and you use the weapon on the list. The place doesn't matter. The
   district is only a hint.
 - If the weapon or the killer is wrong, the target just stays on the list. You
-  can try again when they next appear.
+  can try again when they next appear. If you used the wrong weapon, a message
+  tells you which one they need.
 - The special versions of a gun count as the normal one. The gold GDHC .50
   works where the GDHC .50 is asked for, and the platinum T3K Urban works as a
   T3K Urban.
@@ -342,7 +343,8 @@ her
 ## How sure is this?
 
 - **Seen in the game:** the hints on the hit lists, the crosshair on a target who was
-  already nearby when pinned, and police officers dropping their Nightstick.
+  already nearby when pinned, targets turning up where the hints say, kills with the
+  wrong weapon not counting, and police officers dropping their Nightstick.
 - **Read from the game's files:** weapons, which kinds of people each district can
   have by day and night, how many of them are the real one, and at how many stars
   the police targets come.

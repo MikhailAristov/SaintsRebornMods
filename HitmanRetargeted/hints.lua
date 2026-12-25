@@ -15,7 +15,7 @@ H.targets = {
   { list = "vk", name = "Don",       district = "Red Light", text = "Red Light (night)" },
   { list = "vk", name = "Hank",      district = "Truck Yard" },
   { list = "vk", name = "Louise",    district = "High End Retail", text = "High End Retail (day)" },
-  { list = "wr", name = "Jackie",    text = "Emergency calls" },
+  { list = "wr", name = "Jackie",    text = "Ambulance" },
   { list = "wr", name = "Alan",      district = "Race Track", text = "Arena (night)" },
   { list = "wr", name = "Charles",   district = "High End Retail" },
   { list = "wr", name = "Bucky",     district = "Race Track", text = "Arena (night)" },

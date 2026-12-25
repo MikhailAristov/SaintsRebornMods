@@ -10,7 +10,7 @@ which in turn needs your own copy of the game.
 |---|---|---|---|
 | [ActivityRetry](#activityretry) | Retry failed activities | 0.1 | Not yet |
 | [CheaperAmmo](#cheaperammo) | Cheap ammo at Friendly Fire | 0.1 | Yes |
-| [HitmanRetargeted](#hitmanretargeted) | Hitman hints that are true | 0.2 | Hints and pinning yes, spawns not yet |
+| [HitmanRetargeted](#hitmanretargeted) | Hitman hints that are true | 0.3 | Yes |
 | [MissionCheckpoints](#missioncheckpoints) | Skip mission drives already made | 0.1 | Not yet |
 | [SkipIntro](#skipintro) | No logo videos | 1.0 | Yes |
 | [SR3Controls](#sr3controls) | Saints Row: The Third gamepad layout | 0.3 | Yes |
@@ -64,7 +64,8 @@ Corrects wrong and misleading districts in the Hitman hit list, says when a
 target only shows up by day or at night, and gives John, Jackie and Bill a hint
 instead of "Unknown". Chris, Theresa, Roxanne and Juan appear more often where
 the list says, and Alan is less rare. Pinning a target also puts the crosshair
-on them if they are already nearby.
+on them if they are already nearby. If a target dies without counting,
+the crosshair goes away, and a message says so if it was the wrong weapon.
 
 The [Hitman guide](HITMAN.md) says where and when to find all 24 targets.
 
