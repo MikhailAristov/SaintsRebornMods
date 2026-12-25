@@ -12,6 +12,7 @@ which in turn needs your own copy of the game.
 | [CheaperAmmo](#cheaperammo) | Cheap ammo at Friendly Fire | 0.1 | Yes |
 | [HitmanRetargeted](#hitmanretargeted) | Hitman hints that are true | 0.3 | Yes |
 | [MissionCheckpoints](#missioncheckpoints) | Skip mission drives already made | 0.1 | Not yet |
+| [QuitHint](#quithint) | Shows how to quit tagging and safe-cracking | 0.1 | Yes |
 | [SkipIntro](#skipintro) | No logo videos | 1.0 | Yes |
 | [SR3Controls](#sr3controls) | Saints Row: The Third gamepad layout | 0.4 | Yes |
 
@@ -77,6 +78,12 @@ your vehicle and crew. Chases, escapes, races and timed runs can't be skipped,
 and fights still start over. Drives are remembered after quitting the game
 (in `reached.txt` in the mod's folder) and forgotten once the mission is
 passed. The list of drives is in `drives.lua`.
+
+### QuitHint
+
+While you are tagging or cracking a safe, the screen says how to quit: press
+D-pad Down twice. The game always allowed this but never told you. The line goes
+away when you succeed, quit or are interrupted.
 
 ### SkipIntro
 
